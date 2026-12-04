@@ -1,0 +1,64 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace OLMS.Api.Modules.Catalog;
+
+public sealed record BookDto(
+    Guid Id,
+    string Title,
+    string Author,
+    string Isbn,
+    string Category,
+    string Language,
+    int Year,
+    string Status
+);
+
+public sealed record BookQueryParams(
+    string? Q,
+    string? Category,
+    string? Language,
+    int? Year,
+    string? Availability
+);
+
+public sealed class CreateBookRequest
+{
+    [Required, StringLength(250, MinimumLength = 1)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(200, MinimumLength = 1)]
+    public string Author { get; set; } = string.Empty;
+
+    [Required, StringLength(32, MinimumLength = 3)]
+    public string Isbn { get; set; } = string.Empty;
+
+    [Required, StringLength(100, MinimumLength = 1)]
+    public string Category { get; set; } = string.Empty;
+
+    [Required, StringLength(60, MinimumLength = 1)]
+    public string Language { get; set; } = string.Empty;
+
+    [Range(1450, 2100)]
+    public int Year { get; set; }
+}
+
+public sealed class UpdateBookRequest
+{
+    [Required, StringLength(250, MinimumLength = 1)]
+    public string Title { get; set; } = string.Empty;
+
+    [Required, StringLength(200, MinimumLength = 1)]
+    public string Author { get; set; } = string.Empty;
+
+    [Required, StringLength(32, MinimumLength = 3)]
+    public string Isbn { get; set; } = string.Empty;
+
+    [Required, StringLength(100, MinimumLength = 1)]
+    public string Category { get; set; } = string.Empty;
+
+    [Required, StringLength(60, MinimumLength = 1)]
+    public string Language { get; set; } = string.Empty;
+
+    [Range(1450, 2100)]
+    public int Year { get; set; }
+}
