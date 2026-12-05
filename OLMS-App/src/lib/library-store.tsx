@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import type { LibraryData, User } from "@/data/mock-data";
 import { todayIso } from "@/lib/dates";
-import { getStoredToken, olmsApi, setStoredToken } from "@/lib/api-client";
+import { getStoredToken, olmsApi, setStoredToken, type BookPayload } from "@/lib/api-client";
 
 export type ActionResult = { ok: true; message: string } | { ok: false; reason: string };
 type LoginResult = { ok: true; user: User } | { ok: false; reason: string };
@@ -36,12 +36,11 @@ export const apiActions = {
   reserveBook: (bookId: string) => execAndRefresh(() => olmsApi.reserveBook(bookId)),
   renewLoan: (loanId: string) => execAndRefresh(() => olmsApi.renewLoan(loanId)),
   markNotificationRead: (id: string) => execAndRefresh(() => olmsApi.markNotificationRead(id)),
-  addBook: (input: { title: string; author: string; isbn: string; category: string; language: string; year: number }) =>
-    execAndRefresh(() => olmsApi.addBook(input)),
-  updateBook: (id: string, input: { title: string; author: string; isbn: string; category: string; language: string; year: number }) =>
-    execAndRefresh(() => olmsApi.updateBook(id, input)),
+  addBook: (input: BookPayload) => execAndRefresh(() => olmsApi.addBook(input)),
+  updateBook: (id: string, input: BookPayload) => execAndRefresh(() => olmsApi.updateBook(id, input)),
   removeBook: (id: string) => execAndRefresh(() => olmsApi.deleteBook(id)),
   issueBook: (bookId: string, memberId: string) => execAndRefresh(() => olmsApi.issueBook(bookId, memberId)),
+  borrowBook: (bookId: string) => execAndRefresh(() => olmsApi.borrowBook(bookId)),
   returnBook: (loanId: string) => execAndRefresh(() => olmsApi.returnBook(loanId)),
   recordFinePayment: (fineId: string) => execAndRefresh(() => olmsApi.recordFinePayment(fineId)),
   updatePolicy: (id: string, input: { borrowingLimit: number; loanPeriodDays: number; fineRatePerDay: number }) =>

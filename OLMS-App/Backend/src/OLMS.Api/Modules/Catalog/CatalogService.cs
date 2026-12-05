@@ -71,16 +71,22 @@ public sealed class CatalogService : ICatalogService
         if (exists)
             return ServiceResult<BookDto>.Failure("A book with this ISBN already exists.", StatusCodes.Status409Conflict);
 
+        if (!LibraryCategories.IsValid(request.Category))
+            return ServiceResult<BookDto>.Failure(
+                $"Invalid category. Allowed categories: {string.Join(", ", LibraryCategories.All)}.",
+                StatusCodes.Status400BadRequest);
+
         var book = new Book
         {
             Id = Guid.NewGuid(),
             Title = request.Title.Trim(),
             Author = request.Author.Trim(),
             Isbn = isbn,
-            Category = request.Category.Trim(),
+            Category = LibraryCategories.Normalize(request.Category),
             Language = request.Language.Trim(),
             Year = request.Year,
-            Status = BookStatus.Available // ADM-1: starts as Available
+            Status = BookStatus.Available,
+            CoverImageUrl = string.IsNullOrWhiteSpace(request.CoverImageUrl) ? null : request.CoverImageUrl.Trim()
         };
 
         _db.Books.Add(book);
@@ -100,12 +106,21 @@ public sealed class CatalogService : ICatalogService
         if (duplicateIsbn)
             return ServiceResult<BookDto>.Failure("Another book with this ISBN already exists.", StatusCodes.Status409Conflict);
 
+        if (!LibraryCategories.IsValid(request.Category))
+            return ServiceResult<BookDto>.Failure(
+                $"Invalid category. Allowed categories: {string.Join(", ", LibraryCategories.All)}.",
+                StatusCodes.Status400BadRequest);
+
         book.Title = request.Title.Trim();
         book.Author = request.Author.Trim();
         book.Isbn = isbn;
-        book.Category = request.Category.Trim();
+        book.Category = LibraryCategories.Normalize(request.Category);
         book.Language = request.Language.Trim();
         book.Year = request.Year;
+        if (!string.IsNullOrWhiteSpace(request.CoverImageUrl))
+        {
+            book.CoverImageUrl = request.CoverImageUrl.Trim();
+        }
 
         await _db.SaveChangesAsync(ct);
         return ServiceResult<BookDto>.Success(ToDto(book), "Book updated.");
@@ -117,7 +132,6 @@ public sealed class CatalogService : ICatalogService
         if (book is null)
             return ServiceResult<bool>.Failure("Book not found.", StatusCodes.Status404NotFound);
 
-        // ADM-3 & DB-18: Refuse to remove a book that is borrowed or reserved
         var hasActiveLoan = await _db.Loans.AnyAsync(l => l.BookId == id && l.ReturnDate == null, ct);
         var hasOpenReservation = await _db.Reservations.AnyAsync(
             r => r.BookId == id && (r.Status == ReservationStatus.Waiting || r.Status == ReservationStatus.Ready), ct);
@@ -129,7 +143,6 @@ public sealed class CatalogService : ICatalogService
                 StatusCodes.Status409Conflict);
         }
 
-        // DB-31: Preserve loan/reservation history if historical records exist
         var hasHistory = await _db.Loans.AnyAsync(l => l.BookId == id, ct)
                          || await _db.Reservations.AnyAsync(r => r.BookId == id, ct);
         if (hasHistory)
@@ -145,5 +158,5 @@ public sealed class CatalogService : ICatalogService
     }
 
     private static BookDto ToDto(Book b) => new(
-        b.Id, b.Title, b.Author, b.Isbn, b.Category, b.Language, b.Year, b.Status.ToString());
+        b.Id, b.Title, b.Author, b.Isbn, b.Category, b.Language, b.Year, b.Status.ToString(), b.CoverImageUrl);
 }

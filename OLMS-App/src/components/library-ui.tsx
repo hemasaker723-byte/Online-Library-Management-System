@@ -2,12 +2,11 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DEFAULT_COVER_URL, resolveCoverUrl } from "@/data/categories";
 import type { Book } from "@/data/mock-data";
-import type { Result } from "@/lib/library-logic";
-import { useLibrary } from "@/lib/library-store";
+import { useLibrary, type ActionResult } from "@/lib/library-store";
 import { cn } from "@/lib/utils";
 
-/** Shared style for native <select> and <textarea>, matching the Input component. */
 export const fieldClass =
   "w-full rounded-md border border-input bg-card px-3 py-1.5 text-base shadow-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring md:text-sm";
 
@@ -36,24 +35,29 @@ export function Card({ children, className }: { children: ReactNode; className?:
   );
 }
 
-const COVER_COUNT = 8;
+type BookWithCover = Book & { coverImageUrl?: string | null };
 
-/** A simple placeholder cover: a muted colour with the title and author. */
-export function BookCover({ book, className }: { book: Book; className?: string }) {
-  const index = ((Number(book.id.replace(/\D/g, "")) || 0) % COVER_COUNT) + 1;
+export function BookCover({ book, className }: { book: BookWithCover; className?: string }) {
+  const src = resolveCoverUrl(book.coverImageUrl);
   return (
     <div
-      aria-hidden
       className={cn(
-        "flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-sm p-3 text-cover-foreground",
+        "aspect-[2/3] w-full overflow-hidden rounded-sm border bg-muted shadow-sm",
         className,
       )}
-      style={{ backgroundColor: `var(--cover-${index})` }}
     >
-      <p className="line-clamp-5 border-t border-cover-foreground/50 pt-2 font-serif text-sm font-semibold leading-snug">
-        {book.title}
-      </p>
-      <p className="line-clamp-2 text-xs opacity-90">{book.author}</p>
+      <img
+        src={src}
+        alt={`Cover of ${book.title}`}
+        loading="lazy"
+        className="h-full w-full object-cover"
+        onError={(event) => {
+          const img = event.currentTarget;
+          if (!img.src.endsWith(DEFAULT_COVER_URL)) {
+            img.src = DEFAULT_COVER_URL;
+          }
+        }}
+      />
     </div>
   );
 }
@@ -99,8 +103,7 @@ export function Notice({ tone, children }: { tone: "success" | "error" | "info";
   );
 }
 
-/** Shows the confirmation or the reason an action was refused. */
-export function ResultNotice({ result }: { result: Result | null }) {
+export function ResultNotice({ result }: { result: ActionResult | null }) {
   if (!result) return null;
   return (
     <Notice tone={result.ok ? "success" : "error"}>{result.ok ? result.message : result.reason}</Notice>
@@ -115,7 +118,6 @@ export function EmptyState({ children }: { children: ReactNode }) {
   );
 }
 
-/** Only lets the given role see the page; everyone else is told why they cannot. */
 export function RoleGate({
   allow,
   children,
@@ -124,7 +126,7 @@ export function RoleGate({
   children: ReactNode;
 }) {
   const { currentUser, ready } = useLibrary();
-  if (!ready) return <p className="py-20 text-center text-muted-foreground">Loading…</p>;
+  if (!ready) return <p className="py-20 text-center text-muted-foreground">Loading...</p>;
 
   const role = currentUser?.role ?? "visitor";
   if (role === allow) return <>{children}</>;

@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { BookCover, EmptyState, fieldClass, Page, PageTitle, StatusBadge } from "@/components/library-ui";
+import { BookCover, EmptyState, fieldClass, Page, StatusBadge } from "@/components/library-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BOOK_CATEGORIES } from "@/data/categories";
 import { useLibrary } from "@/lib/library-store";
 
 interface CatalogSearch {
@@ -16,7 +17,7 @@ interface CatalogSearch {
 
 const KEYS = ["q", "category", "language", "year", "availability"] as const;
 const DESCRIPTION =
-  "Search the Northgate University Library catalog by title, author, ISBN or category, and filter by language, year and availability.";
+  "Search the Hurghada University Library catalog by title, author, ISBN or category, and filter by language, year and availability.";
 
 export const Route = createFileRoute("/catalog")({
   validateSearch: (search: Record<string, unknown>): CatalogSearch => {
@@ -30,9 +31,9 @@ export const Route = createFileRoute("/catalog")({
   },
   head: () => ({
     meta: [
-      { title: "Catalog — Northgate University Library" },
+      { title: "Catalog — Hurghada University Library" },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Catalog — Northgate University Library" },
+      { property: "og:title", content: "Catalog — Hurghada University Library" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -60,7 +61,7 @@ function CatalogPage() {
   };
 
   const unique = (values: string[]) => [...new Set(values)].sort();
-  const categories = unique(data.books.map((b) => b.category));
+  const categories = [...BOOK_CATEGORIES];
   const languages = unique(data.books.map((b) => b.language));
   const years = [...new Set(data.books.map((b) => b.year))].sort((a, b) => b - a);
 
@@ -88,7 +89,26 @@ function CatalogPage() {
 
   return (
     <Page>
-      <PageTitle title="Catalog" intro="Search all the books in the library and see which ones are available." />
+      {/* Slim wide hero banner with Catalog title & description overlaid directly on top */}
+      <div className="relative mb-6 overflow-hidden rounded-lg border shadow-card">
+        <img
+          src="/images/catalog-banner.jpg"
+          alt="Hurghada University Library bookshelves"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/60 to-black/40"
+        />
+        <div className="relative px-6 py-8 sm:px-8 sm:py-10">
+          <h1 className="font-serif text-3xl font-semibold text-white drop-shadow-sm sm:text-4xl">
+            Catalog
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-white/90 sm:text-base">
+            Search all the books in Hurghada University Library and see which ones are available.
+          </p>
+        </div>
+      </div>
 
       <form
         role="search"
@@ -153,10 +173,14 @@ function CatalogPage() {
                 params={{ bookId: book.id }}
                 className="flex h-full gap-4 rounded-md border bg-card p-4 shadow-card transition-colors hover:border-primary/40"
               >
-                <BookCover book={book} className="w-20 shrink-0 self-start p-2 [&_p]:text-[0.6rem]" />
-                <div className="min-w-0">
-                  <h2 className="font-serif text-lg font-semibold leading-snug">{book.title}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{book.author}</p>
+                <BookCover book={book} className="w-20 shrink-0 self-start" />
+                <div className="min-w-0 flex-1">
+                  <h2 dir="auto" className="font-serif text-lg font-semibold leading-snug">
+                    {book.title}
+                  </h2>
+                  <p dir="auto" className="mt-1 text-sm text-muted-foreground">
+                    {book.author}
+                  </p>
                   <p className="mt-1 text-xs text-muted-foreground">
                     {book.category} · {book.language} · {book.year}
                   </p>

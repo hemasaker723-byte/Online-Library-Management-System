@@ -14,7 +14,7 @@ public sealed class CatalogTests
         await using var db = await TestDbFactory.CreateSeededContextAsync();
         var service = new CatalogService(db);
 
-        var results = await service.SearchBooksAsync(new BookQueryParams("Clean", "Computer Science", "English", 2017, "Available"));
+        var results = await service.SearchBooksAsync(new BookQueryParams("Clean", "Programming", "English", 2017, "Available"));
 
         Assert.Single(results);
         Assert.Equal("Clean Architecture", results[0].Title);
@@ -31,7 +31,7 @@ public sealed class CatalogTests
             Title = "Duplicate Copy",
             Author = "Author",
             Isbn = "978-0134494166",
-            Category = "Computer Science",
+            Category = "Programming",
             Language = "English",
             Year = 2020
         });

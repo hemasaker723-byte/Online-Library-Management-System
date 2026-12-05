@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 450" width="300" height="450">
+  <defs>
+    <linearGradient id="g_book-12" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#143D2B"/>
+      <stop offset="100%" stop-color="#1E5B40"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="450" fill="url(#g_book-12)"/>
+  <rect x="0" y="0" width="20" height="450" fill="#000000" opacity="0.24"/>
+  <line x1="20" y1="0" x2="20" y2="450" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"/>
+  <rect x="34" y="24" width="246" height="402" rx="4" fill="none" stroke="#D9B25F" stroke-opacity="0.45" stroke-width="1.5"/>
+  <text x="160" y="64" text-anchor="middle" fill="#D9B25F" font-family="'Inter', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="2">RELIGION</text>
+  <line x1="90" y1="80" x2="230" y2="80" stroke="#D9B25F" stroke-opacity="0.5" stroke-width="1"/>
+    <text x="160" y="155" text-anchor="middle" fill="#FAF7F0" font-family="'Cairo', 'Segoe UI', Tahoma, sans-serif" font-size="24" font-weight="700" direction="rtl">الرحيق المختوم</text>
+  <polygon points="160,268 206,348 114,348" fill="none" stroke="#D9B25F" stroke-width="2" opacity="0.55"/><circle cx="160" cy="322" r="14" fill="#D9B25F" opacity="0.28"/>
+  <line x1="90" y1="382" x2="230" y2="382" stroke="#D9B25F" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="160" y="406" text-anchor="middle" fill="#E8E4DA" font-family="'Cairo', 'Segoe UI', Tahoma, sans-serif" font-size="14" font-weight="500" direction="rtl">صفي الرحمن المباركفوري</text>
+</svg>

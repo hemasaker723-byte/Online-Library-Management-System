@@ -1,13 +1,16 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ?? "http://localhost:5000";
-const TOKEN_KEY = "northgate-auth-token";
+export const API_BASE =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ??
+  "http://localhost:5000";
+const TOKEN_KEY = "hurghada-auth-token";
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  return window.localStorage.getItem(TOKEN_KEY) ?? window.localStorage.getItem("northgate-auth-token");
 }
 
 export function setStoredToken(token: string | null): void {
   if (typeof window === "undefined") return;
+  window.localStorage.removeItem("northgate-auth-token");
   if (token) {
     window.localStorage.setItem(TOKEN_KEY, token);
   } else {
@@ -25,7 +28,8 @@ export interface ApiActionResult<T = unknown> {
 export async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(init.headers);
-  if (!headers.has("Content-Type") && init.body) {
+  const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
+  if (!isFormData && !headers.has("Content-Type") && init.body) {
     headers.set("Content-Type", "application/json");
   }
   if (token) {
@@ -57,8 +61,17 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
   return json as T;
 }
 
+export interface BookPayload {
+  title: string;
+  author: string;
+  isbn: string;
+  category: string;
+  language: string;
+  year: number;
+  coverImageUrl?: string | null;
+}
+
 export const olmsApi = {
-  // Catalog
   searchBooks: (params?: { q?: string; category?: string; language?: string; year?: number; availability?: string }) => {
     const sp = new URLSearchParams();
     if (params?.q) sp.set("q", params.q);
@@ -70,13 +83,20 @@ export const olmsApi = {
     return apiRequest<any[]>(`/api/books${qs ? `?${qs}` : ""}`);
   },
   getBook: (id: string) => apiRequest<any>(`/api/books/${id}`),
-  addBook: (body: { title: string; author: string; isbn: string; category: string; language: string; year: number }) =>
+  addBook: (body: BookPayload) =>
     apiRequest<ApiActionResult>("/api/books", { method: "POST", body: JSON.stringify(body) }),
-  updateBook: (id: string, body: { title: string; author: string; isbn: string; category: string; language: string; year: number }) =>
+  updateBook: (id: string, body: BookPayload) =>
     apiRequest<ApiActionResult>(`/api/books/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deleteBook: (id: string) => apiRequest<ApiActionResult>(`/api/books/${id}`, { method: "DELETE" }),
+  uploadBookCover: (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return apiRequest<ApiActionResult<{ url: string }>>("/api/books/upload-cover", {
+      method: "POST",
+      body: formData,
+    });
+  },
 
-  // Auth & Membership
   register: (body: { name: string; universityId: string; password: string }) =>
     apiRequest<ApiActionResult<{ token: string; user: any }>>("/api/auth/register", { method: "POST", body: JSON.stringify(body) }),
   login: (body: { universityId: string; password: string }) =>
@@ -85,17 +105,17 @@ export const olmsApi = {
   me: () => apiRequest<any>("/api/auth/me"),
   getMembers: () => apiRequest<any[]>("/api/members"),
 
-  // Borrowing
   getMyLoans: () => apiRequest<any[]>("/api/loans/my"),
   getActiveLoans: () => apiRequest<any[]>("/api/loans/active"),
   issueBook: (bookId: string, memberId: string) =>
     apiRequest<ApiActionResult>("/api/loans/issue", { method: "POST", body: JSON.stringify({ bookId, memberId }) }),
+  borrowBook: (bookId: string) =>
+    apiRequest<ApiActionResult>("/api/loans/borrow", { method: "POST", body: JSON.stringify({ bookId }) }),
   returnBook: (loanId: string) =>
     apiRequest<ApiActionResult>(`/api/loans/${loanId}/return`, { method: "POST" }),
   renewLoan: (loanId: string) =>
     apiRequest<ApiActionResult>(`/api/loans/${loanId}/renew`, { method: "POST" }),
 
-  // Reservations & Notifications
   reserveBook: (bookId: string) =>
     apiRequest<ApiActionResult>("/api/reservations", { method: "POST", body: JSON.stringify({ bookId }) }),
   getMyReservations: () => apiRequest<any[]>("/api/reservations/my"),
@@ -104,14 +124,12 @@ export const olmsApi = {
   markNotificationRead: (id: string) =>
     apiRequest<ApiActionResult>(`/api/notifications/${id}/read`, { method: "PUT" }),
 
-  // Fines
   getMyFines: () => apiRequest<any[]>("/api/fines/my"),
   getUnpaidFines: (memberId?: string) =>
     apiRequest<any[]>(`/api/fines/unpaid${memberId ? `?memberId=${encodeURIComponent(memberId)}` : ""}`),
   recordFinePayment: (fineId: string) =>
     apiRequest<ApiActionResult>(`/api/fines/${fineId}/pay`, { method: "POST" }),
 
-  // Administration
   getPolicies: () => apiRequest<any[]>("/api/policies"),
   updatePolicy: (id: string, body: { borrowingLimit: number; loanPeriodDays: number; fineRatePerDay: number }) =>
     apiRequest<ApiActionResult>(`/api/policies/${id}`, { method: "PUT", body: JSON.stringify(body) }),

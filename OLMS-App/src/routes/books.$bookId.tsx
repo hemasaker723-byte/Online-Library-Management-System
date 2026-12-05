@@ -3,17 +3,17 @@ import { ArrowLeft } from "lucide-react";
 
 import { BookCover, Card, Notice, Page, ResultNotice, StatusBadge } from "@/components/library-ui";
 import { Button } from "@/components/ui/button";
-import { activeLoans, reserveBook, waitingList } from "@/lib/library-logic";
-import { useAction, useLibrary , apiActions } from "@/lib/library-store";
+import { activeLoans, waitingList } from "@/lib/library-logic";
+import { apiActions, useAction, useLibrary } from "@/lib/library-store";
 
-const DESCRIPTION = "Book details and current status at Northgate University Library.";
+const DESCRIPTION = "Book details and current status at Hurghada University Library.";
 
 export const Route = createFileRoute("/books/$bookId")({
   head: () => ({
     meta: [
-      { title: "Book details — Northgate University Library" },
+      { title: "Book details — Hurghada University Library" },
       { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "Book details — Northgate University Library" },
+      { property: "og:title", content: "Book details — Hurghada University Library" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/books/$bookId")({
 });
 
 const STATUS_TEXT = {
-  Available: "This book is on the shelf. Ask at the library desk to borrow it.",
+  Available: "This book is on the shelf and ready to borrow.",
   Borrowed: "This book is borrowed by a member right now.",
   Ready: "This book was returned and is held for the first member in its waiting list.",
 };
@@ -68,11 +68,15 @@ function BookDetailsPage() {
     <Page>
       {back}
       <div className="mt-6 grid gap-8 md:grid-cols-[220px_minmax(0,1fr)]">
-        <BookCover book={book} className="mx-auto max-w-[220px] p-5 shadow-card [&_p:first-child]:text-lg" />
+        <BookCover book={book} className="mx-auto max-w-[220px] shadow-card" />
 
         <div>
-          <h1 className="text-3xl font-semibold leading-tight text-primary sm:text-4xl">{book.title}</h1>
-          <p className="mt-2 text-lg text-muted-foreground">by {book.author}</p>
+          <h1 dir="auto" className="text-3xl font-semibold leading-tight text-primary sm:text-4xl">
+            {book.title}
+          </h1>
+          <p dir="auto" className="mt-2 text-lg text-muted-foreground">
+            by {book.author}
+          </p>
 
           <Card className="mt-6">
             <div className="flex flex-wrap items-center gap-3">
@@ -87,14 +91,19 @@ function BookDetailsPage() {
             )}
 
             <div className="mt-5 space-y-3">
+              {ready && member && (book.status === "Available" || myReservation?.status === "Ready") && !hasBorrowed && (
+                <Button onClick={() => void act(() => apiActions.borrowBook(book.id))}>
+                  Borrow
+                </Button>
+              )}
               {ready && member && book.status !== "Available" && !myReservation && !hasBorrowed && (
-                <Button onClick={() => act(() => apiActions.reserveBook(book.id))}>
+                <Button onClick={() => void act(() => apiActions.reserveBook(book.id))}>
                   Reserve
                 </Button>
               )}
               {hasBorrowed && <Notice tone="info">You have this book borrowed now.</Notice>}
               {myReservation?.status === "Ready" && (
-                <Notice tone="info">This book is ready for you. Please collect it from the library desk.</Notice>
+                <Notice tone="info">This book is ready for you. You can borrow it now or collect it from the library desk.</Notice>
               )}
               {myReservation?.status === "Waiting" && !result && (
                 <Notice tone="info">
@@ -102,12 +111,12 @@ function BookDetailsPage() {
                 </Notice>
               )}
               <ResultNotice result={result} />
-              {ready && !currentUser && book.status !== "Available" && (
+              {ready && !currentUser && (
                 <p className="text-sm text-muted-foreground">
                   <Link to="/login" className="font-medium text-primary underline underline-offset-4">
                     Log in
                   </Link>{" "}
-                  as a member to reserve this book.
+                  as a member to {book.status === "Available" ? "borrow" : "reserve"} this book.
                 </p>
               )}
             </div>
@@ -117,7 +126,7 @@ function BookDetailsPage() {
             {details.map(([label, value]) => (
               <div key={label} className="border-b pb-3">
                 <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
-                <dd className="mt-1">{value}</dd>
+                <dd dir="auto" className="mt-1">{value}</dd>
               </div>
             ))}
           </dl>

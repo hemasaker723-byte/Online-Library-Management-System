@@ -23,3 +23,9 @@ public sealed class IssueBookRequest
     [Required]
     public Guid MemberId { get; set; }
 }
+
+public sealed class BorrowBookRequest
+{
+    [Required]
+    public Guid BookId { get; set; }
+}

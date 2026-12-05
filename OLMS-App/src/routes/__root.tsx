@@ -77,37 +77,31 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Northgate University Library" },
+      { title: "Hurghada University Library" },
       {
         name: "description",
-        content: "Search the catalog, borrow, renew and reserve books at Northgate University Library.",
+        content: "Search the catalog, borrow, renew and reserve books at Hurghada University Library.",
       },
-      { property: "og:title", content: "Northgate University Library" },
+      { property: "og:title", content: "Hurghada University Library" },
       {
         property: "og:description",
-        content: "Search the catalog, borrow, renew and reserve books at Northgate University Library.",
+        content: "Search the catalog, borrow, renew and reserve books at Hurghada University Library.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/images/hurghada-logo.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -135,7 +129,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LibraryProvider>
         <div className="flex min-h-screen flex-col">
           <SiteHeader />

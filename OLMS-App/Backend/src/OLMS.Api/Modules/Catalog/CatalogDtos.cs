@@ -2,6 +2,29 @@ using System.ComponentModel.DataAnnotations;
 
 namespace OLMS.Api.Modules.Catalog;
 
+public static class LibraryCategories
+{
+    public static readonly string[] All =
+    {
+        "Programming",
+        "History",
+        "Religion",
+        "Science",
+        "Literature",
+        "Business",
+        "Self-Development",
+        "Philosophy"
+    };
+
+    public static bool IsValid(string? category) =>
+        !string.IsNullOrWhiteSpace(category) &&
+        All.Contains(category.Trim(), StringComparer.OrdinalIgnoreCase);
+
+    public static string Normalize(string category) =>
+        All.FirstOrDefault(c => c.Equals(category.Trim(), StringComparison.OrdinalIgnoreCase))
+        ?? "Programming";
+}
+
 public sealed record BookDto(
     Guid Id,
     string Title,
@@ -10,7 +33,8 @@ public sealed record BookDto(
     string Category,
     string Language,
     int Year,
-    string Status
+    string Status,
+    string? CoverImageUrl
 );
 
 public sealed record BookQueryParams(
@@ -40,6 +64,9 @@ public sealed class CreateBookRequest
 
     [Range(1450, 2100)]
     public int Year { get; set; }
+
+    [StringLength(500)]
+    public string? CoverImageUrl { get; set; }
 }
 
 public sealed class UpdateBookRequest
@@ -61,4 +88,7 @@ public sealed class UpdateBookRequest
 
     [Range(1450, 2100)]
     public int Year { get; set; }
+
+    [StringLength(500)]
+    public string? CoverImageUrl { get; set; }
 }

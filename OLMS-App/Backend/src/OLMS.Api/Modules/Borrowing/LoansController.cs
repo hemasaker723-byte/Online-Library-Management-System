@@ -43,6 +43,19 @@ public sealed class LoansController : ControllerBase
         return StatusCode(result.StatusCode, new { ok = true, data = result.Data, message = result.Message });
     }
 
+    [HttpPost("borrow")]
+    [Authorize(Roles = "member")]
+    public async Task<IActionResult> Borrow([FromBody] BorrowBookRequest request, CancellationToken ct)
+    {
+        var result = await _borrowingService.IssueBookAsync(
+            new IssueBookRequest { BookId = request.BookId, MemberId = User.GetUserId() },
+            ct: ct);
+        if (!result.Ok)
+            return StatusCode(result.StatusCode, new { ok = false, reason = result.Reason });
+
+        return StatusCode(result.StatusCode, new { ok = true, data = result.Data, message = result.Message });
+    }
+
     [HttpPost("{id:guid}/return")]
     [Authorize(Roles = "librarian")]
     public async Task<IActionResult> Return(Guid id, CancellationToken ct)

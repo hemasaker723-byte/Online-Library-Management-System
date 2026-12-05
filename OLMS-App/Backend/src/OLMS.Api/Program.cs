@@ -20,11 +20,9 @@ using OLMS.Api.Modules.Reservations;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// 1. Database (SQL Server + EF Core)
 builder.Services.AddDbContext<OlmsDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 2. Security & Auth (JWT Bearer with 30-min sliding inactivity timeout)
 var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 {
@@ -46,15 +44,14 @@ builder.Services
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
             ClockSkew = TimeSpan.FromSeconds(30),
-            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "NorthgateOLMS",
-            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "NorthgateOLMS.Client",
+            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "HurghadaOLMS",
+            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "HurghadaOLMS.Client",
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
         };
     });
 
 builder.Services.AddAuthorization();
 
-// 3. Modular Services (NFR-18)
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IMembershipService, MembershipService>();
 builder.Services.AddScoped<IBorrowingService, BorrowingService>();
@@ -63,7 +60,6 @@ builder.Services.AddScoped<IFineService, FineService>();
 builder.Services.AddScoped<IAdministrationService, AdministrationService>();
 builder.Services.AddHostedService<OverdueFineBackgroundService>();
 
-// 4. Controllers & Consistent Validation Error Responses
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
     {
@@ -79,9 +75,8 @@ builder.Services.AddControllers()
         };
     });
 
-// 5. CORS (exposing X-Refreshed-Token for sliding 30-min session)
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-                     ?? new[] { "http://localhost:3000", "http://localhost:5173" };
+                     ?? new[] { "http://localhost:3000", "http://localhost:5173", "http://localhost:8080" };
 
 builder.Services.AddCors(options =>
 {
@@ -94,15 +89,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-// 6. Swagger / OpenAPI with JWT Bearer Support
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Northgate Online Library Management System (OLMS) API",
+        Title = "Hurghada University Library (OLMS) API",
         Version = "v1",
-        Description = "ASP.NET Core Web API implementing the OLMS Software Requirements Specification."
+        Description = "ASP.NET Core Web API for Hurghada University Library."
     });
 
     var securityScheme = new OpenApiSecurityScheme
@@ -125,7 +119,6 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// 7. Apply Migrations & Seed Initial Data on Startup (Relational SQL Server)
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<OlmsDbContext>();
@@ -133,6 +126,9 @@ using (var scope = app.Services.CreateScope())
     if (db.Database.IsRelational())
     {
         await db.Database.MigrateAsync();
+        // Safe non-destructive schema check for CoverImageUrl on existing databases
+        await db.Database.ExecuteSqlRawAsync(
+            "IF COL_LENGTH('dbo.Books', 'CoverImageUrl') IS NULL ALTER TABLE dbo.Books ADD CoverImageUrl NVARCHAR(500) NULL;");
     }
     else
     {
@@ -141,7 +137,6 @@ using (var scope = app.Services.CreateScope())
     await DbSeeder.SeedAsync(db, hasher);
 }
 
-// 8. Middleware Pipeline
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
@@ -154,10 +149,17 @@ else
     app.UseHsts();
 }
 
-app.UseHttpsRedirection(); // NFR-12
+var webRoot = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+Directory.CreateDirectory(Path.Combine(webRoot, "uploads", "covers"));
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webRoot),
+    RequestPath = ""
+});
+app.UseHttpsRedirection();
 app.UseCors("FrontendPolicy");
 app.UseAuthentication();
-app.UseMiddleware<SlidingSessionMiddleware>(); // NFR-11
+app.UseMiddleware<SlidingSessionMiddleware>();
 app.UseAuthorization();
 app.MapControllers();
 
