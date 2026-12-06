@@ -8,4 +8,5 @@ public interface IMembershipService
     Task<ServiceResult<AuthResponseDto>> LoginAsync(LoginRequest request, CancellationToken ct = default);
     Task<UserDto?> GetUserByIdAsync(Guid userId, CancellationToken ct = default);
     Task<IReadOnlyList<UserDto>> GetAllMembersAsync(CancellationToken ct = default);
+    Task<ServiceResult<UserDto>> UpdateMemberMembershipTypeAsync(Guid memberId, Guid membershipTypeId, CancellationToken ct = default);
 }

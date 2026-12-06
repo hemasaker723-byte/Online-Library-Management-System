@@ -104,6 +104,8 @@ export const olmsApi = {
   logout: () => apiRequest<ApiActionResult>("/api/auth/logout", { method: "POST" }),
   me: () => apiRequest<any>("/api/auth/me"),
   getMembers: () => apiRequest<any[]>("/api/members"),
+  updateMemberMembershipType: (memberId: string, membershipTypeId: string) =>
+    apiRequest<ApiActionResult>(`/api/members/${memberId}/membership-type`, { method: "PUT", body: JSON.stringify({ membershipTypeId }) }),
 
   getMyLoans: () => apiRequest<any[]>("/api/loans/my"),
   getActiveLoans: () => apiRequest<any[]>("/api/loans/active"),

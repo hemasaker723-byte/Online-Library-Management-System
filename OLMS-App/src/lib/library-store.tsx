@@ -48,6 +48,8 @@ export const apiActions = {
   addValidIds: (items: { universityId: string; studentName: string }[]) =>
     execAndRefresh(() => (items.length === 1 ? olmsApi.addValidId(items[0]) : olmsApi.addValidIdsBulk(items))),
   removeValidId: (universityId: string) => execAndRefresh(() => olmsApi.removeValidId(universityId)),
+  updateMemberMembershipType: (memberId: string, membershipTypeId: string) =>
+    execAndRefresh(() => olmsApi.updateMemberMembershipType(memberId, membershipTypeId)),
 };
 
 interface LibraryContextValue {

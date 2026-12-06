@@ -77,4 +77,18 @@ public sealed class AuthController : ControllerBase
         var members = await _membershipService.GetAllMembersAsync(ct);
         return Ok(members);
     }
+
+    [HttpPut("members/{id:guid}/membership-type")]
+    [Authorize(Roles = "librarian")]
+    public async Task<IActionResult> UpdateMemberMembershipType(
+        Guid id,
+        [FromBody] UpdateMemberMembershipRequest request,
+        CancellationToken ct)
+    {
+        var result = await _membershipService.UpdateMemberMembershipTypeAsync(id, request.MembershipTypeId, ct);
+        if (!result.Ok)
+            return StatusCode(result.StatusCode, new { ok = false, reason = result.Reason });
+
+        return Ok(new { ok = true, data = result.Data, message = result.Message });
+    }
 }

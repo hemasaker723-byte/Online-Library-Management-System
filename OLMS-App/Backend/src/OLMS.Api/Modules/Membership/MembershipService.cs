@@ -102,6 +102,28 @@ public sealed class MembershipService : IMembershipService
             .ToListAsync(ct);
     }
 
+
+    public async Task<ServiceResult<UserDto>> UpdateMemberMembershipTypeAsync(
+        Guid memberId,
+        Guid membershipTypeId,
+        CancellationToken ct = default)
+    {
+        var member = await _db.Users.FirstOrDefaultAsync(u => u.Id == memberId && u.Role == UserRole.Member, ct);
+        if (member is null)
+            return ServiceResult<UserDto>.Failure("Member not found.", StatusCodes.Status404NotFound);
+
+        var type = await _db.MembershipTypes.FirstOrDefaultAsync(m => m.Id == membershipTypeId, ct);
+        if (type is null)
+            return ServiceResult<UserDto>.Failure("Membership type not found.", StatusCodes.Status404NotFound);
+
+        member.MembershipTypeId = type.Id;
+        await _db.SaveChangesAsync(ct);
+
+        return ServiceResult<UserDto>.Success(
+            ToDto(member, type.Name),
+            $"Updated {member.Name}'s membership to {type.Name}.");
+    }
+
     private static UserDto ToDto(User u, string? membershipTypeName) => new(
         u.Id,
         u.Name,

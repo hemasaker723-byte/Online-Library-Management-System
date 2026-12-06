@@ -37,3 +37,9 @@ public sealed class LoginRequest
     [Required, StringLength(128, MinimumLength = 1)]
     public string Password { get; set; } = string.Empty;
 }
+
+public sealed class UpdateMemberMembershipRequest
+{
+    [Required]
+    public Guid MembershipTypeId { get; set; }
+}

@@ -219,6 +219,12 @@ public sealed class BorrowingService : IBorrowingService
         if (loan.Member.MembershipType is null)
             return ServiceResult<LoanDto>.Failure("Membership policy not found.", StatusCodes.Status500InternalServerError);
 
+        // Enforce maximum of 1 renewal per loan
+        if (loan.DueDate > loan.IssueDate.AddDays(loan.Member.MembershipType.LoanPeriodDays))
+            return ServiceResult<LoanDto>.Failure(
+                "This loan has already been renewed once and cannot be renewed again.",
+                StatusCodes.Status409Conflict);
+
         // BOR-6: new due date = old due date + loan period
         loan.DueDate = loan.DueDate.AddDays(loan.Member.MembershipType.LoanPeriodDays);
         await _db.SaveChangesAsync(ct);
@@ -241,6 +247,7 @@ public sealed class BorrowingService : IBorrowingService
             .Include(l => l.Member)
             .Where(l => l.MemberId == memberId)
             .OrderByDescending(l => l.IssueDate)
+            .ThenBy(l => l.Id)
             .ToListAsync(ct);
 
         return loans.Select(l => ToDto(l, l.Book.Title, l.Member.Name, l.Member.UniversityId, today)).ToList();
@@ -258,6 +265,7 @@ public sealed class BorrowingService : IBorrowingService
             .Include(l => l.Member)
             .Where(l => l.ReturnDate == null)
             .OrderBy(l => l.DueDate)
+            .ThenBy(l => l.Id)
             .ToListAsync(ct);
 
         return loans.Select(l => ToDto(l, l.Book.Title, l.Member.Name, l.Member.UniversityId, today)).ToList();
