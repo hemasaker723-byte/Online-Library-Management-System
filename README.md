@@ -12,7 +12,7 @@ Department: CS & IS
 
 ### Team Members:
 1. Ibrahim Gamal
-2. Mostafa Gamal
+2. Mostafa Gamal Nour
 3. Ahmed Helal
 4. Abdelrahman Khaled
 5. Ahmed Salama
@@ -20,7 +20,7 @@ Department: CS & IS
 7. Nour El-Din Ezzat
 8. Ahmed Mohamed
 9. Omar Ahmed
-10. Ziad Emad
+10. Kareem Essam Ahmed
 11. Karim Mostafa
 
 ---
